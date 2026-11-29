@@ -4,6 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { Download, Loader2, Music, Video, Zap, ShieldCheck, Sparkles } from "lucide-react";
 import { fetchTikTok } from "@/lib/tiktok.functions";
+import logo from "@/assets/kyzenn_logo.png.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -26,7 +27,19 @@ function Index() {
   const r = m.data;
   const resultRef = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (r) resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (!r) return;
+    const go = () => {
+      const el = resultRef.current;
+      if (!el) return;
+      const top = el.getBoundingClientRect().top + window.scrollY - 80;
+      window.scrollTo({ top, behavior: "smooth" });
+    };
+    const t1 = setTimeout(go, 50);
+    const t2 = setTimeout(go, 600);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
   }, [r]);
   const fmt = (b?: number) => (b ? `${(b / 1024 / 1024).toFixed(1)} MB` : "");
 
@@ -37,15 +50,13 @@ function Index() {
     <div className="min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-10 border-b border-border bg-background/80 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center gap-3 px-5 py-4">
-          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-primary shadow-glow">
-            <Zap className="h-5 w-5 text-primary-foreground" />
-          </div>
+          <img src={logo.url} alt="Kyzenn.dev logo" className="h-10 w-10 shrink-0 rounded-md object-cover shadow-glow" />
           <div className="min-w-0">
             <h1 className="truncate font-display text-xl font-bold tracking-tight">
               Kyzenn<span className="text-primary">.dev</span>
             </h1>
             <p className="truncate text-xs text-muted-foreground">
-              Sedot video TikTok tanpa watermark — kilat, gratis, jernih.
+              @ShenX!
             </p>
           </div>
         </div>
