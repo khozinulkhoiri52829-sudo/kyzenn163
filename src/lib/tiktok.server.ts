@@ -1,4 +1,4 @@
-export type VideoOption = { label: string; quality: string; url: string; kind: "video" | "audio" };
+export type VideoOption = { label: string; quality: string; url: string; kind: "video" | "audio"; size?: number };
 export type TikTokResult = {
   title: string;
   author: string;
@@ -63,9 +63,10 @@ async function viaTikwm(url: string): Promise<TikTokResult | null> {
   const sd = abs(d["play"]);
   const wm = abs(d["wmplay"]);
   const mp3 = abs(d["music"]);
-  if (hd) options.push({ label: "Tanpa Watermark", quality: "HD 1080p", url: hd, kind: "video" });
-  if (sd) options.push({ label: "Tanpa Watermark", quality: "SD 720p", url: sd, kind: "video" });
-  if (wm) options.push({ label: "Dengan Watermark", quality: "Original", url: wm, kind: "video" });
+  const num = (v: unknown) => (typeof v === "number" && v > 0 ? { size: v } : {});
+  if (hd) options.push({ label: "Tanpa Watermark", quality: "HD 1080p", url: hd, kind: "video", ...num(d["hd_size"]) });
+  if (sd) options.push({ label: "Tanpa Watermark", quality: "SD 720p", url: sd, kind: "video", ...num(d["size"]) });
+  if (wm) options.push({ label: "Dengan Watermark", quality: "Original", url: wm, kind: "video", ...num(d["wm_size"]) });
   if (mp3) options.push({ label: "Audio MP3", quality: "MP3", url: mp3, kind: "audio" });
   if (!options.length) return null;
   return {

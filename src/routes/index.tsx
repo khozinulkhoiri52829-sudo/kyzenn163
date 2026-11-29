@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Download, Loader2, Music, Video, Zap, ShieldCheck, Sparkles } from "lucide-react";
 import { fetchTikTok } from "@/lib/tiktok.functions";
 
@@ -24,6 +24,11 @@ function Index() {
   const fetchFn = useServerFn(fetchTikTok);
   const m = useMutation({ mutationFn: (u: string) => fetchFn({ data: { url: u } }) });
   const r = m.data;
+  const resultRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (r) resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [r]);
+  const fmt = (b?: number) => (b ? `${(b / 1024 / 1024).toFixed(1)} MB` : "");
 
   const dl = (link: string, ext: string, q: string) =>
     `/api/download?url=${encodeURIComponent(link)}&name=${encodeURIComponent(`kyzenn-${q.replace(/\s+/g, "")}.${ext}`)}`;
@@ -92,7 +97,7 @@ function Index() {
         )}
 
         {r && (
-          <section className="mt-8 grid gap-6 rounded-xl border border-border bg-card p-5 sm:grid-cols-[240px_minmax(0,1fr)]">
+          <section ref={resultRef} className="mt-8 scroll-mt-24 grid gap-6 rounded-xl border border-border bg-card p-5 sm:grid-cols-[240px_minmax(0,1fr)]">
             {(() => {
               const v = r.options.find((o) => o.kind === "video" && o.quality.startsWith("SD")) ?? r.options.find((o) => o.kind === "video");
               return v ? (
@@ -104,7 +109,7 @@ function Index() {
                   playsInline
                   preload="metadata"
                   aria-label="Preview video"
-                  className="aspect-[9/16] w-full rounded-lg bg-muted object-cover"
+                  className="aspect-[9/16] w-full rounded-lg bg-muted object-contain"
                 />
               ) : (
                 <div className="aspect-[9/16] w-full rounded-lg bg-muted" />
@@ -124,6 +129,7 @@ function Index() {
                     {o.kind === "audio" ? <Music className="h-4 w-4 text-primary" /> : <Video className="h-4 w-4 text-primary" />}
                     <span className="min-w-0 truncate text-sm">
                       {o.label} <span className="text-muted-foreground">· {o.quality}</span>
+                      {o.size ? <span className="ml-2 rounded bg-primary/15 px-1.5 py-0.5 text-xs text-primary">{fmt(o.size)}</span> : null}
                     </span>
                     <Download className="h-4 w-4 text-muted-foreground group-hover:text-primary" />
                   </a>
