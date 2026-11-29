@@ -92,12 +92,24 @@ function Index() {
         )}
 
         {r && (
-          <section className="mt-8 grid gap-6 rounded-xl border border-border bg-card p-5 sm:grid-cols-[180px_minmax(0,1fr)]">
-            {r.cover ? (
-              <img src={r.cover} alt={r.title} className="aspect-[9/16] w-full rounded-lg object-cover" />
-            ) : (
-              <div className="aspect-[9/16] w-full rounded-lg bg-muted" />
-            )}
+          <section className="mt-8 grid gap-6 rounded-xl border border-border bg-card p-5 sm:grid-cols-[240px_minmax(0,1fr)]">
+            {(() => {
+              const v = r.options.find((o) => o.kind === "video" && o.quality.startsWith("SD")) ?? r.options.find((o) => o.kind === "video");
+              return v ? (
+                <video
+                  key={v.url}
+                  src={dl(v.url, "mp4", "preview")}
+                  poster={r.cover || undefined}
+                  controls
+                  playsInline
+                  preload="metadata"
+                  aria-label="Preview video"
+                  className="aspect-[9/16] w-full rounded-lg bg-muted object-cover"
+                />
+              ) : (
+                <div className="aspect-[9/16] w-full rounded-lg bg-muted" />
+              );
+            })()}
             <div className="min-w-0">
               <p className="text-sm text-primary">{r.author}</p>
               <h3 className="mt-1 line-clamp-3 font-semibold">{r.title}</h3>
