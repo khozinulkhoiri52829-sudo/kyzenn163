@@ -128,8 +128,8 @@ function Index() {
             })()}
             <div className="min-w-0">
               <p className="text-sm text-primary">{r.author}</p>
-              <h3 className="mt-1 line-clamp-3 font-semibold">{r.title}</h3>
-              <p className="mt-1 text-xs text-muted-foreground">via {r.source}</p>
+              <h3 className="mt-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Deskripsi video</h3>
+              <p className="mt-1 whitespace-pre-line break-words text-sm">{r.title}</p>
               <div className="mt-5 grid gap-2">
                 {r.options.map((o) => (
                   <a
