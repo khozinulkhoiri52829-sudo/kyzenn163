@@ -1,23 +1,143 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useMutation } from "@tanstack/react-query";
+import { useState } from "react";
+import { Download, Loader2, Music, Video, Zap, ShieldCheck, Sparkles } from "lucide-react";
+import { fetchTikTok } from "@/lib/tiktok.functions";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Kyzenn.dev — Download TikTok Tanpa Watermark" },
+      { name: "description", content: "Download video TikTok tanpa watermark, pilih resolusi HD atau SD, gratis dan cepat." },
+      { property: "og:title", content: "Kyzenn.dev — Download TikTok Tanpa Watermark" },
+      { property: "og:description", content: "Download video TikTok tanpa watermark, pilih resolusi HD atau SD." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
+  const [url, setUrl] = useState("");
+  const fetchFn = useServerFn(fetchTikTok);
+  const m = useMutation({ mutationFn: (u: string) => fetchFn({ data: { url: u } }) });
+  const r = m.data;
+
+  const dl = (link: string, ext: string, q: string) =>
+    `/api/download?url=${encodeURIComponent(link)}&name=${encodeURIComponent(`kyzenn-${q.replace(/\s+/g, "")}.${ext}`)}`;
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="sticky top-0 z-10 border-b border-border bg-background/80 backdrop-blur">
+        <div className="mx-auto flex max-w-5xl items-center gap-3 px-5 py-4">
+          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-primary shadow-glow">
+            <Zap className="h-5 w-5 text-primary-foreground" />
+          </div>
+          <div className="min-w-0">
+            <h1 className="truncate font-display text-xl font-bold tracking-tight">
+              Kyzenn<span className="text-primary">.dev</span>
+            </h1>
+            <p className="truncate text-xs text-muted-foreground">
+              Sedot video TikTok tanpa watermark — kilat, gratis, jernih.
+            </p>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-3xl px-5 py-16">
+        <section className="text-center">
+          <span className="inline-flex items-center gap-2 rounded-full border border-primary/40 px-3 py-1 text-xs text-primary">
+            <Sparkles className="h-3.5 w-3.5" /> No Watermark • HD • MP3
+          </span>
+          <h2 className="mt-6 font-display text-4xl font-black leading-tight sm:text-6xl">
+            Download TikTok <span className="text-primary text-glow">Tanpa Watermark</span>
+          </h2>
+          <p className="mx-auto mt-4 max-w-xl text-muted-foreground">
+            Tempel link video TikTok, pilih resolusi, lalu unduh. Semudah itu.
+          </p>
+        </section>
+
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (url.trim()) m.mutate(url.trim());
+          }}
+          className="mt-10 flex flex-col gap-3 rounded-xl border border-border bg-card p-3 shadow-glow sm:flex-row"
+        >
+          <input
+            aria-label="Link TikTok"
+            value={url}
+            onChange={(e) => setUrl(e.target.value)}
+            placeholder="https://www.tiktok.com/@user/video/..."
+            className="min-w-0 flex-1 rounded-lg bg-input px-4 py-3 text-sm outline-hidden placeholder:text-muted-foreground focus:ring-2 focus:ring-ring"
+          />
+          <button
+            type="submit"
+            disabled={m.isPending}
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground transition hover:brightness-110 disabled:opacity-60"
+          >
+            {m.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+            {m.isPending ? "Memproses..." : "Proses"}
+          </button>
+        </form>
+
+        {m.error && (
+          <p className="mt-4 rounded-lg border border-primary/50 bg-primary/10 px-4 py-3 text-sm text-primary">
+            {m.error instanceof Error && !m.error.message.startsWith("[")
+              ? m.error.message
+              : "Link tidak valid. Pastikan itu link video TikTok."}
+          </p>
+        )}
+
+        {r && (
+          <section className="mt-8 grid gap-6 rounded-xl border border-border bg-card p-5 sm:grid-cols-[180px_minmax(0,1fr)]">
+            {r.cover ? (
+              <img src={r.cover} alt={r.title} className="aspect-[9/16] w-full rounded-lg object-cover" />
+            ) : (
+              <div className="aspect-[9/16] w-full rounded-lg bg-muted" />
+            )}
+            <div className="min-w-0">
+              <p className="text-sm text-primary">{r.author}</p>
+              <h3 className="mt-1 line-clamp-3 font-semibold">{r.title}</h3>
+              <p className="mt-1 text-xs text-muted-foreground">via {r.source}</p>
+              <div className="mt-5 grid gap-2">
+                {r.options.map((o) => (
+                  <a
+                    key={o.url}
+                    href={dl(o.url, o.kind === "audio" ? "mp3" : "mp4", o.quality)}
+                    className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg border border-border bg-secondary px-4 py-3 transition hover:border-primary hover:shadow-glow"
+                  >
+                    {o.kind === "audio" ? <Music className="h-4 w-4 text-primary" /> : <Video className="h-4 w-4 text-primary" />}
+                    <span className="min-w-0 truncate text-sm">
+                      {o.label} <span className="text-muted-foreground">· {o.quality}</span>
+                    </span>
+                    <Download className="h-4 w-4 text-muted-foreground group-hover:text-primary" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        <section className="mt-16 grid gap-4 sm:grid-cols-3">
+          {[
+            { i: ShieldCheck, t: "Tanpa Watermark", d: "Video bersih tanpa logo TikTok." },
+            { i: Video, t: "Pilih Resolusi", d: "HD 1080p, SD 720p, atau MP3." },
+            { i: Zap, t: "Super Cepat", d: "Tanpa daftar, tanpa ribet." },
+          ].map(({ i: Icon, t, d }) => (
+            <div key={t} className="rounded-xl border border-border bg-card p-5">
+              <Icon className="h-5 w-5 text-primary" />
+              <h4 className="mt-3 font-semibold">{t}</h4>
+              <p className="mt-1 text-sm text-muted-foreground">{d}</p>
+            </div>
+          ))}
+        </section>
+      </main>
+      <footer className="border-t border-border py-6 text-center text-xs text-muted-foreground">
+        © Kyzenn.dev — tidak berafiliasi dengan TikTok.
+      </footer>
     </div>
   );
 }

@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+# AGENTS
+- TikTok lookup: src/lib/tiktok.server.ts tries TikWM first (gives HD/SD), then SSSTikTok scrape as fallback; why: ssstik has no API and only one quality.
+- Downloads go through /api/download proxy with host allowlist; why: force attachment filename and avoid open proxy.
